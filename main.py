@@ -45,6 +45,10 @@ def _swar_params(bits, nfields):
     key = (bits, nfields)
     ent = _swar_cache.get(key)
     if ent is None:
+        # Bound the cache: a pack with many distinct (bits, W) pairs
+        # must not accumulate unbounded big ints.
+        if len(_swar_cache) > 64:
+            _swar_cache.clear()
         rep = ((1 << (bits * nfields)) - 1) // ((1 << bits) - 1)
         ent = (rep, rep << (bits - 1), (1 << (bits * nfields)) - 1,
                (1 << bits) - 1)
